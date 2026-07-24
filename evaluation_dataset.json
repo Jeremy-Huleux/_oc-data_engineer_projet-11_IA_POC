@@ -1,0 +1,17 @@
+[
+  {
+    "question": "Où se déroule la visite guidée du marais Audomarois ?",
+    "reponse_attendue": "L'événement se déroule à la Halte fluviale - Omarais by ISNOR à Clairmarais.",
+    "contexte_attendu": "Embarquez à bord d'un bateau croisière et laissez vous promener par le guide à travers les canaux du marais. Halte fluviale - Omarais by ISNOR. Clairmarais."
+  },
+  {
+    "question": "Peux-tu me donner des informations sur la visite du Musée de la Résistance ?",
+    "reponse_attendue": "Le Musée de la Résistance de Bondues transmet l'histoire de la résistance dans le Nord-Pas-de-Calais sous l'occupation allemande. Il est situé à Bondues.",
+    "contexte_attendu": "Aujourd'hui, dans les vestiges de ce fort, le Musée de la Résistance de Bondues, musée municipal, transmet ce qu'a été la résistance dans le Nord-Pas-de-Calais au temps de l'occupation allemande."
+  },
+  {
+    "question": "Y a-t-il des courses de Formule 1 dans la région ?",
+    "reponse_attendue": "Je ne possède pas cette information dans le contexte fourni.",
+    "contexte_attendu": ""
+  }
+]
