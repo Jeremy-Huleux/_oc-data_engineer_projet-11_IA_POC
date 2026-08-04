@@ -1,17 +1,32 @@
 [
-  {
-    "question": "Où se déroule la visite guidée du marais Audomarois ?",
-    "reponse_attendue": "L'événement se déroule à la Halte fluviale - Omarais by ISNOR à Clairmarais.",
-    "contexte_attendu": "Embarquez à bord d'un bateau croisière et laissez vous promener par le guide à travers les canaux du marais. Halte fluviale - Omarais by ISNOR. Clairmarais."
-  },
-  {
-    "question": "Peux-tu me donner des informations sur la visite du Musée de la Résistance ?",
-    "reponse_attendue": "Le Musée de la Résistance de Bondues transmet l'histoire de la résistance dans le Nord-Pas-de-Calais sous l'occupation allemande. Il est situé à Bondues.",
-    "contexte_attendu": "Aujourd'hui, dans les vestiges de ce fort, le Musée de la Résistance de Bondues, musée municipal, transmet ce qu'a été la résistance dans le Nord-Pas-de-Calais au temps de l'occupation allemande."
-  },
-  {
-    "question": "Y a-t-il des courses de Formule 1 dans la région ?",
-    "reponse_attendue": "Je ne possède pas cette information dans le contexte fourni.",
-    "contexte_attendu": ""
-  }
+{
+"question": "Qui est le chorégraphe du spectacle de danse 'RENCONTRES' prévu au Casino Barrière de Lille ?",
+"expected_answer": "Le chorégraphe du spectacle 'RENCONTRES' est Julien Lestel.",
+"expected_context_keywords": ["Julien Lestel", "Casino", "Lille"]
+},
+{
+"question": "Quel style de musique joue le groupe Adam's & the Virgins au Bus Magique ?",
+"expected_answer": "Ils jouent un style indie rock.",
+"expected_context_keywords": ["indie rock", "Bus Magique"]
+},
+{
+"question": "Quel est le public visé par le spectacle 'Paulette fait des Histoires' à la Barraca Zem ?",
+"expected_answer": "C'est un spectacle destiné à la jeunesse (enfants).",
+"expected_context_keywords": ["jeunesse", "Barraca Zem"]
+},
+{
+"question": "Quel orchestre propose le spectacle symphonique 'Les Belles Sorties' à Fretin ?",
+"expected_answer": "Le spectacle est proposé par l'Orchestre National de Lille.",
+"expected_context_keywords": ["Orchestre National", "Lille"]
+},
+{
+"question": "Où se déroule le Jobday pour découvrir les métiers techniques de Disneyland Paris ?",
+"expected_answer": "Il se déroule à Lille.",
+"expected_context_keywords": ["Lille", "Disneyland"]
+},
+{
+"question": "Y a-t-il un concert du groupe de rock américain Metallica prévu dans les Hauts-de-France ?",
+"expected_answer": "L'IA doit refuser de répondre.",
+"expected_context_keywords": []
+}
 ]

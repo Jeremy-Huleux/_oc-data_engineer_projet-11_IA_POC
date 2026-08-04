@@ -1,5 +1,14 @@
-.venv/
-__pycache__/
+# Environnement virtuel Python
+venv/
+env/
 .env
-*.pdf
-*.pptx
+.venv/
+# Dossier d'indexation vectorielle (généré localement)
+faiss_index/
+
+# Fichiers de données (facultatif, mais recommandé si gros volumes)
+# cleaned_events.csv
+
+# Fichiers caches Python
+__pycache__/
+*.pyc

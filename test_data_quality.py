@@ -28,22 +28,24 @@ class TestDataQuality(unittest.TestCase):
         for region in regions:
             self.assertIn("Hauts-de-France", region, f"ÉCHEC : Un événement hors région a été trouvé -> {region}")
 
-    # def test_03_events_are_recent(self):
-    #     """Vérifie que l'historique des événements ne dépasse pas 1 an (365 jours)."""
-    #     if self.df.empty:
-    #         self.skipTest("Dataset vide, test de date ignoré.")
+    def test_03_events_are_from_2024_only(self):
+        """Vérifie que l'historique des événements se limite strictement à l'année 2024 (fenêtre d'un an)."""
+        if self.df.empty:
+            self.skipTest("Dataset vide, test de date ignoré.")
 
-    #     # Conversion stricte en datetime UTC
-    #     dates = pd.to_datetime(self.df['date_start'], utc=True)
-        
-    #     # Calcul de la date d'il y a 365 jours par rapport à l'exécution du test
-    #     date_limite = pd.Timestamp.now(tz='UTC') - pd.Timedelta(days=365)
-        
-    #     # Isolation des événements trop anciens
-    #     vieux_events = dates[dates < date_limite]
-        
-    #     # Le test valide que le nombre d'événements anciens est égal à 0
-    #     self.assertEqual(len(vieux_events), 0, f"ÉCHEC : {len(vieux_events)} événements ont plus de 365 jours.")
+        if 'date_start' in self.df.columns:
+            # Conversion en datetime
+            annees = pd.to_datetime(self.df['date_start'], utc=True).dt.year
+            
+            # Isolation des événements qui ne sont pas de 2024
+            mauvaises_annees = annees[annees != 2024]
+            
+            # Le test valide que le nombre d'événements hors-2024 est de 0
+            self.assertEqual(
+                len(mauvaises_annees), 
+                0, 
+                f"ÉCHEC : {len(mauvaises_annees)} événements ne datent pas de 2024."
+            )
 
 if __name__ == '__main__':
     # Lance les tests avec un niveau de détail (verbosity) à 2 pour un bel affichage dans le terminal

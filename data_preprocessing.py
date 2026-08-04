@@ -2,22 +2,24 @@ import requests
 import pandas as pd
 import re
 
-# Constantes
-API_URL = "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records"
+# Constantes de configuration de l'API
+# On force le paramètre limit=100 (ou plus) pour contourner la limite native de 10 de l'API Open Agenda
+API_URL = "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records?where=location_region:'Hauts-de-France'&limit=100"
 REGION = "Hauts-de-France"
 
-def fetch_events(region: str, limit: int = 100) -> list:
-    print(f"Récupération des événements pour la région : {region}...")
-    params = {
-        "where": f'location_region:"{region}"',
-        "limit": limit
-    }
-    response = requests.get(API_URL, params=params)
-    response.raise_for_status()
+def fetch_events() -> list:
+    """
+    Récupère les événements depuis l'API Open Agenda pour les Hauts-de-France.
+    """
+    response = requests.get(API_URL)
+    response.raise_for_status() # Lève une exception si la requête échoue (ex: erreur 404 ou 500)
     data = response.json()
     return data.get("results", [])
 
 def clean_html(raw_html: str) -> str:
+    """
+    Supprime les balises HTML d'une chaîne de caractères (ex: <p>, <br>).
+    """
     if pd.isna(raw_html):
         return ""
     cleanr = re.compile('<.*?>')
@@ -25,6 +27,9 @@ def clean_html(raw_html: str) -> str:
     return cleantext.strip()
 
 def preprocess_data(raw_data: list) -> pd.DataFrame:
+    """
+    Transforme les données JSON brutes en un DataFrame Pandas propre et filtré.
+    """
     df = pd.DataFrame(raw_data)
     
     if df.empty:
@@ -47,23 +52,42 @@ def preprocess_data(raw_data: list) -> pd.DataFrame:
     if 'description' in df.columns:
         print("Nettoyage des balises HTML...")
         df['description'] = df['description'].apply(clean_html)
-        df = df[df['description'] != ""]
+        df = df[df['description'] != ""] # Suppression des descriptions devenues vides
 
-    # 4. Filtrage par date (< 1 an)
-    # if 'date_start' in df.columns:
-    #     print("Filtrage des dates...")
-    #     df['date_start'] = pd.to_datetime(df['date_start'], utc=True)
-    #     # On calcule la date d'il y a 365 jours
-    #     date_limite = pd.Timestamp.now(tz='UTC') - pd.Timedelta(days=365)
-    #     df = df[df['date_start'] >= date_limite]
+    # -------------------------------------------------------------------
+    # FILTRAGE TEMPOREL : Conservation de la fenêtre d'un an (2024)
+    # -------------------------------------------------------------------
+    df['date_start'] = pd.to_datetime(df['date_start'], utc=True)
 
+    # --- BLOC DE DÉBOGAGE ---
+    print(f"Total d'événements récupérés depuis l'API (avant filtrage) : {len(df)}")
+    print("\nRépartition des événements par année dans les données brutes :")
+    print(df['date_start'].dt.year.value_counts())
+    print("-" * 50)
+    # ----------------------------------
+
+    # 4. Filtrage temporel (Année 2024 stricte)
+    df = df[df['date_start'].dt.year == 2024]
+    print(f"Événements de 2024 trouvés : {len(df)}")
+    print(f"Nombre d'événements conservés après filtrage temporel : {len(df)}")
+    # -------------------------------------------------------------------
+
+    # 5. Dédoublonnage final
     df = df.drop_duplicates()
     return df
 
 if __name__ == "__main__":
-    donnees_brutes = fetch_events(REGION, limit=100)
+    print("Démarrage du pipeline ETL (Extraction, Transformation, Chargement)...")
+    
+    # Étape 1 : Extraction
+    donnees_brutes = fetch_events()
+    
+    # Étape 2 : Transformation
     df_propre = preprocess_data(donnees_brutes)
     
+    # Étape 3 : Chargement (Sauvegarde locale)
+    # Note : utf-8-sig ici pour préserver les accents français pour l'index FAISS
     chemin_sauvegarde = "cleaned_events.csv"
-    df_propre.to_csv(chemin_sauvegarde, index=False)
-    print(f"Pré-processing terminé. {len(df_propre)} événements sauvegardés dans {chemin_sauvegarde}.")
+    df_propre.to_csv(chemin_sauvegarde, index=False, encoding='utf-8-sig')
+    
+    print(f"\n✅ Pré-processing terminé. {len(df_propre)} événements sauvegardés dans {chemin_sauvegarde}.")

@@ -31,15 +31,26 @@ def create_vector_db(csv_path: str, faiss_path: str):
     for index, row in df.iterrows():
         if pd.notna(row['description']) and str(row['description']).strip() != "":
             
-            contenu = str(row['description'])
+            # --- LA MODIFICATION ---
+            # On inclut le titre, la date et le lieu directement dans le texte à vectoriser
+            titre = str(row.get('title', 'Titre inconnu'))
+            lieu = str(row.get('location_name', 'Lieu inconnu'))
+            ville = str(row.get('location_city', 'Ville inconnue'))
+            date = str(row.get('date_start', 'Date inconnue'))
+            desc = str(row['description'])
+            
+            # Ce bloc de texte complet sera envoyé au LLM
+            contenu_enrichi = f"Titre : {titre}\nDate : {date}\nLieu : {lieu} à {ville}\nDescription : {desc}"
+            # ----------------------------------------
             
             metadonnees = {
-                "titre": str(row.get('title', 'Titre inconnu')),
-                "lieu": str(row.get('location_name', 'Lieu inconnu')),
-                "date": str(row.get('date_start', 'Date inconnue'))
+                "titre": titre,
+                "lieu": lieu,
+                "date": date
             }
             
-            doc = Document(page_content=contenu, metadata=metadonnees)
+            # On utilise contenu_enrichi pour le page_content
+            doc = Document(page_content=contenu_enrichi, metadata=metadonnees)
             documents.append(doc)
 
     if not documents:
@@ -55,15 +66,15 @@ def create_vector_db(csv_path: str, faiss_path: str):
     )
     
     chunks = text_splitter.split_documents(documents)
-    print(f"{len(chunks)} morceaux (chunks) générés à partir des descriptions.")
+    print(f"{len(chunks)} morceaux (chunks) générés à partir des descriptions enrichies.")
 
     # 3. Vectorisation et Indexation FAISS
     print("Connexion à l'API Mistral pour l'embedding et création de l'index FAISS...")
     
     if not os.getenv("MISTRAL_API_KEY"):
-         print("ERREUR CRITIQUE : MISTRAL_API_KEY introuvable dans le fichier .env")
-         return
-         
+        print("ERREUR CRITIQUE : MISTRAL_API_KEY introuvable dans le fichier .env")
+        return
+        
     embeddings = MistralAIEmbeddings(model="mistral-embed")
     
     vector_db = FAISS.from_documents(chunks, embeddings)
